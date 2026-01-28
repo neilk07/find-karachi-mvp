@@ -1,0 +1,1176 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Find Karachi - Premium Activity Booking</title>
+    
+    <!-- FONTS: SORA -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Sora:wght@100..800&display=swap" rel="stylesheet">
+    
+    <!-- TAILWIND CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    
+    <!-- ICONS -->
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+
+    <!-- ALPINE JS -->
+    <script defer src="https://cdn.jsdelivr.net/npm/alpinejs@3.x.x/dist/cdn.min.js"></script>
+
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Sora', 'sans-serif'],
+                    },
+                    colors: {
+                        brand: {
+                            50: '#F0FDFA',
+                            100: '#CCFBF1',
+                            200: '#99F6F0',
+                            500: '#14B8A6',
+                            600: '#0D9488',
+                            700: '#0F766E',
+                            900: '#134E4A',
+                        }
+                    },
+                    boxShadow: {
+                        'soft': '0 4px 20px -2px rgba(0, 0, 0, 0.05)',
+                        'card': '0 2px 12px rgba(0, 0, 0, 0.08)',
+                        'elevated': '0 12px 32px rgba(0, 0, 0, 0.12)',
+                    },
+                    animation: {
+                        'pulse-glow': 'pulse-glow 2s ease-in-out infinite',
+                        'slide-up': 'slide-up 0.5s ease-out',
+                        'fade-in': 'fade-in 0.4s ease-out',
+                        'scale-in': 'scale-in 0.3s ease-out',
+                        'bounce-in': 'bounce-in 0.6s cubic-bezier(0.68, -0.55, 0.265, 1.55)',
+                    },
+                    keyframes: {
+                        'pulse-glow': {
+                            '0%, 100%': { opacity: '1' },
+                            '50%': { opacity: '0.8' },
+                        },
+                        'slide-up': {
+                            'from': { transform: 'translateY(20px)', opacity: '0' },
+                            'to': { transform: 'translateY(0)', opacity: '1' },
+                        },
+                        'fade-in': {
+                            'from': { opacity: '0' },
+                            'to': { opacity: '1' },
+                        },
+                        'scale-in': {
+                            'from': { transform: 'scale(0.95)', opacity: '0' },
+                            'to': { transform: 'scale(1)', opacity: '1' },
+                        },
+                        'bounce-in': {
+                            '0%': { transform: 'scale(0.3)', opacity: '0' },
+                            '50%': { opacity: '1' },
+                            '70%': { transform: 'scale(1.05)' },
+                            '100%': { transform: 'scale(1)' },
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        * { -webkit-tap-highlight-color: transparent; }
+        
+        .no-scrollbar::-webkit-scrollbar { display: none; }
+        .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+        
+        body { 
+            background: #F3F4F6;
+            font-family: 'Sora', sans-serif;
+        }
+        
+        .app-container {
+            max-width: 430px;
+            margin: 0 auto;
+            background: white;
+            min-height: 100vh;
+            position: relative;
+            box-shadow: 0 0 60px rgba(0,0,0,0.15);
+            overflow: hidden;
+        }
+
+        /* Smooth transitions */
+        button { transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1); }
+        
+        .btn-hover:hover { transform: translateY(-2px); box-shadow: 0 8px 20px rgba(13, 148, 136, 0.25); }
+        .btn-press:active { transform: scale(0.98); }
+
+        /* Input styles */
+        input, select { transition: all 0.3s ease; }
+        input:focus, select:focus { 
+            box-shadow: 0 0 0 3px rgba(20, 184, 166, 0.1) !important;
+        }
+
+        /* Loading spinner */
+        @keyframes spin-smooth {
+            from { transform: rotate(0deg); }
+            to { transform: rotate(360deg); }
+        }
+        .spinner { animation: spin-smooth 1s linear infinite; }
+
+        /* Toast notification */
+        .toast {
+            position: fixed;
+            bottom: 100px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: rgba(0, 0, 0, 0.9);
+            color: white;
+            padding: 14px 24px;
+            border-radius: 12px;
+            font-size: 13px;
+            z-index: 50;
+            animation: slide-up 0.3s ease-out;
+        }
+
+        /* Checkmark animation */
+        .checkmark-circle {
+            animation: bounce-in 0.6s cubic-bezier(0.68, -0.55, 0.265, 1.55);
+        }
+
+        /* Rating stars */
+        .stars {
+            color: #FBBF24;
+        }
+    </style>
+</head>
+<body x-data="appData()">
+
+    <div class="app-container">
+        
+        <!-- ============================================ -->
+        <!-- SCREEN 1: HOME PAGE -->
+        <!-- ============================================ -->
+        <div x-show="currentScreen === 'home'" x-transition.opacity class="pb-24">
+            
+            <!-- Header -->
+            <div class="px-6 pt-10 pb-6 bg-white sticky top-0 z-20 border-b border-gray-100">
+                <div class="flex justify-between items-start">
+                    <div>
+                        <p class="text-gray-400 text-xs font-semibold uppercase tracking-wider">Your Location</p>
+                        <div class="flex items-center gap-2 mt-2">
+                            <i class="fas fa-map-pin text-brand-600 text-sm"></i>
+                            <span class="text-gray-900 font-bold text-lg">DHA Phase 6</span>
+                            <button class="ml-1 text-gray-400 hover:text-gray-600 transition">
+                                <i class="fas fa-chevron-down text-xs"></i>
+                            </button>
+                        </div>
+                    </div>
+                    <div class="w-12 h-12 rounded-full bg-gradient-to-br from-brand-100 to-brand-50 border-2 border-brand-200 overflow-hidden cursor-pointer hover:scale-105 transition shadow-sm">
+                        <img src="https://api.dicebear.com/7.x/avataaars/svg?seed=Felix" alt="Profile" class="w-full h-full">
+                    </div>
+                </div>
+            </div>
+
+            <!-- Premium Float Card - Credits Balance -->
+            <div class="px-6 pt-6 pb-4">
+                <div class="relative overflow-hidden rounded-3xl">
+                    <!-- Animated background -->
+                    <div class="absolute inset-0 bg-gradient-to-br from-brand-600 via-brand-700 to-brand-900"></div>
+                    <div class="absolute -top-32 -right-32 w-64 h-64 bg-brand-500 rounded-full mix-blend-multiply filter blur-3xl opacity-20 animate-pulse-glow"></div>
+                    <div class="absolute -bottom-32 -left-32 w-64 h-64 bg-brand-400 rounded-full mix-blend-multiply filter blur-3xl opacity-20 animate-pulse-glow" style="animation-delay: 1s;"></div>
+                    
+                    <div class="relative px-8 py-10 text-white">
+                        <div class="flex justify-between items-start mb-8">
+                            <div>
+                                <p class="text-brand-100 text-xs font-bold tracking-wider uppercase">Wallet Balance</p>
+                                <div class="flex items-baseline gap-2 mt-3">
+                                    <h1 class="text-5xl font-black" x-text="walletBalance + ' Cr'"></h1>
+                                </div>
+                                <p class="text-brand-100 text-xs mt-2" x-text="'≈ PKR ' + (walletBalance * 250).toLocaleString()"></p>
+                            </div>
+                            <div class="flex items-center gap-2 bg-white/15 backdrop-blur-md px-4 py-2 rounded-xl border border-white/20">
+                                <div class="w-2 h-2 bg-green-400 rounded-full animate-pulse"></div>
+                                <span class="text-xs font-bold">Active</span>
+                            </div>
+                        </div>
+                        
+                        <div class="flex gap-3">
+                            <button @click="currentScreen = 'topup'" class="flex-1 bg-white text-brand-900 py-3.5 rounded-2xl text-sm font-bold shadow-xl shadow-black/20 hover:bg-brand-50 btn-press transition">
+                                <i class="fas fa-plus mr-2"></i> Top Up
+                            </button>
+                            <button @click="currentScreen = 'wallet'" class="flex-1 bg-white/20 backdrop-blur-md text-white border border-white/30 py-3.5 rounded-2xl text-sm font-bold hover:bg-white/30 btn-press transition">
+                                <i class="fas fa-history mr-2"></i> History
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Categories -->
+            <div class="mb-10 mt-8">
+                <div class="px-6 mb-5 flex justify-between items-center">
+                    <h3 class="font-bold text-gray-900 text-lg">Activities</h3>
+                </div>
+                <div class="flex gap-4 overflow-x-auto no-scrollbar px-6">
+                    <template x-for="(cat, idx) in categories" :key="idx">
+                        <button @click="selectedCategory = cat.id"
+                                :class="selectedCategory === cat.id ? 'bg-brand-100 scale-110 ring-2 ring-brand-300' : 'bg-gray-50 hover:bg-brand-50'"
+                                class="flex flex-col items-center gap-2.5 min-w-fit px-4 py-3 rounded-2xl transition-all duration-200 group">
+                            <div class="text-3xl" x-text="cat.icon"></div>
+                            <span class="text-xs font-semibold text-gray-700" x-text="cat.name"></span>
+                        </button>
+                    </template>
+                </div>
+            </div>
+
+            <!-- Available Today Section -->
+            <div class="px-6 mb-24">
+                <div class="flex justify-between items-center mb-6">
+                    <div>
+                        <h3 class="font-bold text-gray-900 text-lg">Available Today</h3>
+                        <p class="text-xs text-gray-400 mt-1">Wholesale Rates</p>
+                    </div>
+                </div>
+
+                <div class="space-y-4">
+                    
+                    <!-- Venue Card 1: Go Padel -->
+                    <div @click="selectVenue('go-padel')" class="bg-white rounded-3xl overflow-hidden shadow-card border border-gray-100 cursor-pointer group hover:shadow-elevated transition-all duration-300 active:scale-98">
+                        <div class="relative h-40 overflow-hidden bg-gray-200">
+                            <img src="https://images.unsplash.com/photo-1622163642998-1ea32b0bbc67?q=80&w=800&auto=format&fit=crop" 
+                                 class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500">
+                            <div class="absolute inset-0 bg-gradient-to-b from-transparent to-black/20"></div>
+                            
+                            <div class="absolute top-4 right-4 flex items-center gap-2 bg-white/95 backdrop-blur-sm px-3.5 py-1.5 rounded-full text-xs font-bold text-gray-900 shadow-md">
+                                <span>⚡</span> 4 Slots
+                            </div>
+                        </div>
+                        <div class="p-5">
+                            <div class="flex justify-between items-start gap-3">
+                                <div class="flex-1">
+                                    <h4 class="font-bold text-gray-900 text-base">Go Padel Karachi</h4>
+                                    <div class="flex items-center gap-1 mt-1.5">
+                                        <span class="stars text-xs">★★★★★</span>
+                                        <span class="text-xs text-gray-600 font-bold">4.8</span>
+                                        <span class="text-xs text-gray-400">(245)</span>
+                                    </div>
+                                    <p class="text-xs text-gray-500 mt-2 flex items-center gap-1">
+                                        <i class="fas fa-map-pin text-brand-600"></i> Clifton Block 4
+                                    </p>
+                                    <div class="flex gap-2 mt-3">
+                                        <span class="text-xs bg-brand-50 text-brand-700 px-2.5 py-1 rounded-lg font-semibold">🎾 Padel</span>
+                                    </div>
+                                </div>
+                                <div class="text-right">
+                                    <p class="text-brand-600 font-bold text-lg">10 Cr</p>
+                                    <p class="text-xs text-gray-400 line-through">15 Cr</p>
+                                    <p class="text-xs text-green-600 font-bold mt-1">33% OFF</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Venue Card 2: Atmosphere Gym -->
+                    <div @click="selectVenue('atmosphere-gym')" class="bg-white rounded-3xl overflow-hidden shadow-card border border-gray-100 cursor-pointer group hover:shadow-elevated transition-all duration-300 active:scale-98">
+                        <div class="relative h-40 overflow-hidden bg-gray-200">
+                            <img src="https://images.unsplash.com/photo-1534438327276-14e5300c3a48?q=80&w=800&auto=format&fit=crop" 
+                                 class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500">
+                            <div class="absolute inset-0 bg-gradient-to-b from-transparent to-black/20"></div>
+                            
+                            <div class="absolute top-4 right-4 flex items-center gap-2 bg-white/95 backdrop-blur-sm px-3.5 py-1.5 rounded-full text-xs font-bold text-gray-900 shadow-md">
+                                <span>⚡</span> 12 Slots
+                            </div>
+                        </div>
+                        <div class="p-5">
+                            <div class="flex justify-between items-start gap-3">
+                                <div class="flex-1">
+                                    <h4 class="font-bold text-gray-900 text-base">Atmosphere Gym</h4>
+                                    <div class="flex items-center gap-1 mt-1.5">
+                                        <span class="stars text-xs">★★★★☆</span>
+                                        <span class="text-xs text-gray-600 font-bold">4.6</span>
+                                        <span class="text-xs text-gray-400">(182)</span>
+                                    </div>
+                                    <p class="text-xs text-gray-500 mt-2 flex items-center gap-1">
+                                        <i class="fas fa-map-pin text-brand-600"></i> DHA Phase 8
+                                    </p>
+                                    <div class="flex gap-2 mt-3">
+                                        <span class="text-xs bg-orange-50 text-orange-700 px-2.5 py-1 rounded-lg font-semibold">💪 Gym</span>
+                                    </div>
+                                </div>
+                                <div class="text-right">
+                                    <p class="text-brand-600 font-bold text-lg">6 Cr</p>
+                                    <p class="text-xs text-gray-400 line-through">8 Cr</p>
+                                    <p class="text-xs text-green-600 font-bold mt-1">25% OFF</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Venue Card 3: K7 Kickboxing -->
+                    <div @click="selectVenue('k7-kickboxing')" class="bg-white rounded-3xl overflow-hidden shadow-card border border-gray-100 cursor-pointer group hover:shadow-elevated transition-all duration-300 active:scale-98">
+                        <div class="relative h-40 overflow-hidden bg-gray-200">
+                            <img src="https://images.unsplash.com/photo-1555597673-b21d5c935865?q=80&w=800&auto=format&fit=crop" 
+                                 class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500">
+                            <div class="absolute inset-0 bg-gradient-to-b from-transparent to-black/20"></div>
+                            
+                            <div class="absolute top-4 right-4 flex items-center gap-2 bg-white/95 backdrop-blur-sm px-3.5 py-1.5 rounded-full text-xs font-bold text-gray-900 shadow-md">
+                                <span>⚡</span> 3 Slots
+                            </div>
+                        </div>
+                        <div class="p-5">
+                            <div class="flex justify-between items-start gap-3">
+                                <div class="flex-1">
+                                    <h4 class="font-bold text-gray-900 text-base">K7 Kickboxing</h4>
+                                    <div class="flex items-center gap-1 mt-1.5">
+                                        <span class="stars text-xs">★★★★★</span>
+                                        <span class="text-xs text-gray-600 font-bold">4.9</span>
+                                        <span class="text-xs text-gray-400">(156)</span>
+                                    </div>
+                                    <p class="text-xs text-gray-500 mt-2 flex items-center gap-1">
+                                        <i class="fas fa-map-pin text-brand-600"></i> Clifton, Block 7
+                                    </p>
+                                    <div class="flex gap-2 mt-3">
+                                        <span class="text-xs bg-red-50 text-red-700 px-2.5 py-1 rounded-lg font-semibold">🥊 Kickboxing</span>
+                                    </div>
+                                </div>
+                                <div class="text-right">
+                                    <p class="text-brand-600 font-bold text-lg">12 Cr</p>
+                                    <p class="text-xs text-gray-400 line-through">16 Cr</p>
+                                    <p class="text-xs text-green-600 font-bold mt-1">25% OFF</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Venue Card 4: Clayworks Studio -->
+                    <div @click="selectVenue('clayworks-studio')" class="bg-white rounded-3xl overflow-hidden shadow-card border border-gray-100 cursor-pointer group hover:shadow-elevated transition-all duration-300 active:scale-98">
+                        <div class="relative h-40 overflow-hidden bg-gray-200">
+                            <img src="https://images.unsplash.com/photo-1513364776144-60967b0f800f?q=80&w=800&auto=format&fit=crop" 
+                                 class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500">
+                            <div class="absolute inset-0 bg-gradient-to-b from-transparent to-black/20"></div>
+                            
+                            <div class="absolute top-4 right-4 flex items-center gap-2 bg-white/95 backdrop-blur-sm px-3.5 py-1.5 rounded-full text-xs font-bold text-gray-900 shadow-md">
+                                <span>⚡</span> 5 Slots
+                            </div>
+                        </div>
+                        <div class="p-5">
+                            <div class="flex justify-between items-start gap-3">
+                                <div class="flex-1">
+                                    <h4 class="font-bold text-gray-900 text-base">Clayworks Studio</h4>
+                                    <div class="flex items-center gap-1 mt-1.5">
+                                        <span class="stars text-xs">★★★★★</span>
+                                        <span class="text-xs text-gray-600 font-bold">4.9</span>
+                                        <span class="text-xs text-gray-400">(98)</span>
+                                    </div>
+                                    <p class="text-xs text-gray-500 mt-2 flex items-center gap-1">
+                                        <i class="fas fa-map-pin text-brand-600"></i> Zamzama, Block 5
+                                    </p>
+                                    <div class="flex gap-2 mt-3">
+                                        <span class="text-xs bg-purple-50 text-purple-700 px-2.5 py-1 rounded-lg font-semibold">🎨 Pottery</span>
+                                    </div>
+                                </div>
+                                <div class="text-right">
+                                    <p class="text-brand-600 font-bold text-lg">8 Cr</p>
+                                    <p class="text-xs text-gray-400 line-through">12 Cr</p>
+                                    <p class="text-xs text-green-600 font-bold mt-1">33% OFF</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                </div>
+            </div>
+        </div>
+
+        <!-- ============================================ -->
+        <!-- SCREEN 2: DETAILS PAGE -->
+        <!-- ============================================ -->
+        <div x-show="currentScreen === 'details'" class="bg-white min-h-screen relative pb-32" style="display: none;">
+            
+            <!-- Image Header -->
+            <div class="relative h-72 overflow-hidden">
+                <img :src="selectedVenue.image" class="w-full h-full object-cover">
+                <div class="absolute inset-0 bg-gradient-to-b from-black/30 via-transparent to-black/60"></div>
+                
+                <!-- Back Button -->
+                <button @click="currentScreen = 'home'" class="absolute top-8 left-6 w-12 h-12 bg-white/20 backdrop-blur-md rounded-full flex items-center justify-center text-white border border-white/40 hover:bg-white/30 transition z-10">
+                    <i class="fas fa-arrow-left"></i>
+                </button>
+
+                <!-- Rating Badge -->
+                <div class="absolute bottom-6 left-6 flex items-center gap-2 bg-black/50 backdrop-blur-md px-4 py-2.5 rounded-full text-white border border-white/20">
+                    <i class="fas fa-star text-yellow-400"></i>
+                    <span class="font-bold" x-text="selectedVenue.rating"></span>
+                </div>
+            </div>
+
+            <!-- Content Card -->
+            <div class="px-6 -mt-16 relative z-10 mb-8">
+                <div class="bg-white rounded-3xl p-7 shadow-elevated border border-gray-50">
+                    <!-- Title & Info -->
+                    <div class="mb-6">
+                        <h1 class="text-3xl font-bold text-gray-900 mb-2" x-text="selectedVenue.name"></h1>
+                        <div class="flex items-center gap-2 text-brand-600 font-semibold text-sm">
+                            <i class="fas fa-map-pin"></i>
+                            <span x-text="selectedVenue.location"></span>
+                        </div>
+                    </div>
+
+                    <!-- Amenities -->
+                    <div class="flex gap-4 mb-6 pb-6 border-b border-gray-100">
+                        <div class="flex flex-col items-center gap-1.5">
+                            <div class="w-10 h-10 bg-gray-50 rounded-lg flex items-center justify-center text-brand-600 text-sm">
+                                <i class="fas fa-wifi"></i>
+                            </div>
+                            <span class="text-xs text-gray-600 font-medium">WiFi</span>
+                        </div>
+                        <div class="flex flex-col items-center gap-1.5">
+                            <div class="w-10 h-10 bg-gray-50 rounded-lg flex items-center justify-center text-brand-600 text-sm">
+                                <i class="fas fa-parking"></i>
+                            </div>
+                            <span class="text-xs text-gray-600 font-medium">Parking</span>
+                        </div>
+                        <div class="flex flex-col items-center gap-1.5">
+                            <div class="w-10 h-10 bg-gray-50 rounded-lg flex items-center justify-center text-brand-600 text-sm">
+                                <i class="fas fa-shower"></i>
+                            </div>
+                            <span class="text-xs text-gray-600 font-medium">Shower</span>
+                        </div>
+                    </div>
+
+                    <!-- Description -->
+                    <p class="text-gray-600 text-sm leading-relaxed mb-6" x-text="selectedVenue.description"></p>
+                </div>
+            </div>
+
+            <!-- Time Slot Selection -->
+            <div class="px-6 mb-8">
+                <h3 class="font-bold text-gray-900 text-lg mb-4">Select Time Slot (Today)</h3>
+                <div class="grid grid-cols-3 gap-3">
+                    <template x-for="(slot, idx) in timeSlots" :key="idx">
+                        <button @click="selectTimeSlot(slot)"
+                                :disabled="slot.booked"
+                                :class="slot.booked ? 'opacity-40 cursor-not-allowed' : selectedSlot.time === slot.time ? 'bg-brand-600 text-white ring-2 ring-brand-200 shadow-lg shadow-brand-500/30' : 'bg-white border-2 border-gray-200 hover:border-brand-300 text-gray-800'"
+                                class="py-4 rounded-xl text-sm font-bold transition-all">
+                            <div x-text="slot.time"></div>
+                            <div :class="selectedSlot.time === slot.time ? 'text-brand-100' : 'text-brand-600'" class="text-xs font-bold mt-1" x-text="slot.credits + ' Cr'"></div>
+                        </button>
+                    </template>
+                </div>
+            </div>
+
+            <!-- Instructions -->
+            <div class="px-6 mb-24">
+                <div class="bg-brand-50 rounded-2xl p-5 border border-brand-100">
+                    <p class="text-xs font-bold text-brand-900 uppercase tracking-wide mb-3">Before You Go</p>
+                    <ul class="space-y-2.5">
+                        <li class="flex gap-3 text-xs text-gray-700">
+                            <span class="text-brand-600 font-bold">✓</span>
+                            <span>Arrive 10 minutes early for check-in</span>
+                        </li>
+                        <li class="flex gap-3 text-xs text-gray-700">
+                            <span class="text-brand-600 font-bold">✓</span>
+                            <span>Free cancellation up to 2 hours before</span>
+                        </li>
+                    </ul>
+                </div>
+            </div>
+
+            <!-- Bottom CTA -->
+            <div class="fixed bottom-0 w-full max-w-[430px] bg-white border-t border-gray-100 px-6 py-4 z-30 shadow-elevated">
+                <div class="flex justify-between items-center mb-4">
+                    <div>
+                        <p class="text-xs text-gray-500">Total Price</p>
+                        <p class="text-2xl font-bold text-brand-900" x-text="selectedSlot.credits + ' Credits'"></p>
+                    </div>
+                    <div class="text-right text-xs text-gray-500">
+                        <p x-text="'≈ PKR ' + (selectedSlot.credits * 250).toLocaleString()"></p>
+                    </div>
+                </div>
+                <button @click="currentScreen = 'checkout'" 
+                        class="w-full bg-brand-600 text-white py-4 rounded-2xl font-bold shadow-lg shadow-brand-500/30 hover:bg-brand-700 btn-hover btn-press transition">
+                    <i class="fas fa-check mr-2"></i> Book Now
+                </button>
+            </div>
+        </div>
+
+        <!-- ============================================ -->
+        <!-- SCREEN 3: CHECKOUT -->
+        <!-- ============================================ -->
+        <div x-show="currentScreen === 'checkout'" class="bg-gray-50 min-h-screen relative pb-32" style="display: none;">
+            
+            <!-- Header -->
+            <div class="px-6 pt-8 pb-6 bg-white border-b border-gray-100">
+                <div class="flex items-center gap-4">
+                    <button @click="currentScreen = 'details'" class="w-10 h-10 flex items-center justify-center text-gray-800 hover:bg-gray-100 rounded-lg transition">
+                        <i class="fas fa-arrow-left"></i>
+                    </button>
+                    <h1 class="text-xl font-bold text-gray-900">Confirm & Pay</h1>
+                </div>
+            </div>
+
+            <div class="p-6 space-y-6">
+                
+                <!-- Booking Summary -->
+                <div class="bg-white p-6 rounded-3xl shadow-card border border-gray-50">
+                    <div class="flex gap-4 mb-6 pb-6 border-b border-gray-100">
+                        <img :src="selectedVenue.image" class="w-20 h-20 rounded-2xl object-cover shadow-md">
+                        <div class="flex-1">
+                            <h3 class="font-bold text-gray-900 text-base" x-text="selectedVenue.name"></h3>
+                            <p class="text-xs text-gray-500 mt-1 flex items-center gap-1">
+                                <i class="fas fa-map-pin text-brand-600 text-xs"></i>
+                                <span x-text="selectedVenue.location"></span>
+                            </p>
+                            <p class="text-xs text-gray-400 mt-2" x-text="selectedSlot.time + ' • 90 minutes'"></p>
+                        </div>
+                    </div>
+
+                    <!-- Cost Breakdown -->
+                    <div class="space-y-3">
+                        <div class="flex justify-between items-center text-sm">
+                            <span class="text-gray-600">Base Price (Wholesale)</span>
+                            <span class="font-bold text-gray-900" x-text="selectedSlot.credits + ' Cr'"></span>
+                        </div>
+                        <div class="flex justify-between items-center text-sm pt-3 border-t border-gray-100">
+                            <span class="font-bold text-gray-900">Total</span>
+                            <span class="text-lg font-bold text-brand-600" x-text="selectedSlot.credits + ' Cr'"></span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Payment Method Selection -->
+                <div>
+                    <h3 class="font-bold text-gray-900 mb-4">Payment Method</h3>
+                    
+                    <!-- Pulse Wallet (Always Available) -->
+                    <div class="bg-white p-5 rounded-2xl shadow-card border-2 border-brand-500 mb-3">
+                        <div class="flex items-center justify-between">
+                            <div class="flex items-center gap-4">
+                                <div class="w-12 h-12 bg-brand-100 rounded-xl flex items-center justify-center text-brand-600 text-xl">
+                                    <i class="fas fa-wallet"></i>
+                                </div>
+                                <div>
+                                    <p class="font-bold text-gray-900">Pulse Wallet</p>
+                                    <p class="text-xs text-gray-500" x-text="'Balance: ' + walletBalance + ' Cr'"></p>
+                                </div>
+                            </div>
+                            <div class="w-6 h-6 bg-brand-600 rounded-full flex items-center justify-center text-white text-xs font-bold">
+                                <i class="fas fa-check"></i>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Info Text -->
+                    <p class="text-xs text-gray-500 px-2 mt-4">Credits will be deducted from your wallet upon confirmation.</p>
+                </div>
+
+                <!-- Confirmation Notice -->
+                <div class="bg-blue-50 border border-blue-100 rounded-2xl p-4">
+                    <p class="text-xs font-bold text-blue-900 mb-2">✓ Booking Details</p>
+                    <ul class="text-xs text-blue-800 space-y-1.5">
+                        <li>✓ Show your booking ID at the venue</li>
+                        <li>✓ Free cancellation up to 2 hours before</li>
+                        <li>✓ Instant confirmation after payment</li>
+                    </ul>
+                </div>
+
+            </div>
+
+            <!-- Bottom CTA -->
+            <div class="fixed bottom-0 w-full max-w-[430px] bg-white border-t border-gray-100 px-6 py-4 z-30 shadow-elevated">
+                <div class="flex justify-between items-center mb-4">
+                    <div>
+                        <p class="text-xs text-gray-500">Total Payment</p>
+                        <p class="text-2xl font-bold text-gray-900" x-text="selectedSlot.credits + ' Credits'"></p>
+                    </div>
+                </div>
+                <button @click="processPayment()" 
+                        :disabled="walletBalance < selectedSlot.credits"
+                        :class="walletBalance < selectedSlot.credits ? 'opacity-60 cursor-not-allowed' : 'hover:bg-brand-700'"
+                        class="w-full bg-brand-600 text-white py-4 rounded-2xl font-bold shadow-lg shadow-brand-500/30 btn-hover btn-press transition flex items-center justify-center gap-2">
+                    <i class="fas fa-lock text-xs"></i>
+                    <span x-text="'Confirm Payment (' + selectedSlot.credits + ' Cr)'"></span>
+                </button>
+                <template x-if="walletBalance < selectedSlot.credits">
+                    <p class="text-xs text-red-600 text-center mt-3 font-semibold">❌ Insufficient balance. Please top up.</p>
+                </template>
+            </div>
+        </div>
+
+        <!-- ============================================ -->
+        <!-- SCREEN 4: SUCCESS / BOOKING CONFIRMATION -->
+        <!-- ============================================ -->
+        <div x-show="currentScreen === 'success'" class="bg-white min-h-screen pb-24" style="display: none;">
+            
+            <!-- Success Header -->
+            <div class="bg-gradient-to-br from-brand-500 via-brand-600 to-brand-900 relative overflow-hidden px-6 pt-12 pb-16 text-white">
+                <div class="absolute -top-40 -right-40 w-80 h-80 bg-brand-400 rounded-full mix-blend-multiply filter blur-3xl opacity-30 animate-pulse-glow"></div>
+                
+                <div class="relative z-10 text-center">
+                    <div class="mb-6 checkmark-circle">
+                        <div class="w-24 h-24 mx-auto bg-white rounded-full flex items-center justify-center text-4xl">
+                            <i class="fas fa-check text-brand-600"></i>
+                        </div>
+                    </div>
+                    <h1 class="text-3xl font-bold mb-2">Booking Confirmed!</h1>
+                    <p class="text-brand-100 text-sm">Your slot is now reserved</p>
+                </div>
+            </div>
+
+            <!-- Main Content -->
+            <div class="px-6 pt-8 space-y-6">
+                
+                <!-- Booking Details Card -->
+                <div class="bg-white p-6 rounded-3xl shadow-card border border-gray-50">
+                    <div class="flex gap-4 mb-6 pb-6 border-b border-gray-100">
+                        <img :src="selectedVenue.image" class="w-20 h-20 rounded-2xl object-cover shadow-md">
+                        <div class="flex-1">
+                            <h3 class="font-bold text-gray-900 text-base" x-text="selectedVenue.name"></h3>
+                            <p class="text-xs text-gray-500 mt-2 flex items-center gap-1">
+                                <i class="fas fa-map-pin text-brand-600"></i>
+                                <span x-text="selectedVenue.location"></span>
+                            </p>
+                        </div>
+                    </div>
+
+                    <!-- Key Details Grid -->
+                    <div class="space-y-3">
+                        <div class="flex items-center gap-4 p-3 bg-brand-50 rounded-xl">
+                            <div class="text-2xl">📅</div>
+                            <div>
+                                <p class="text-xs text-brand-600 font-bold">DATE & TIME</p>
+                                <p class="font-bold text-gray-900 text-sm" x-text="'Today at ' + selectedSlot.time"></p>
+                            </div>
+                        </div>
+                        <div class="flex items-center gap-4 p-3 bg-brand-50 rounded-xl">
+                            <div class="text-2xl">⏱️</div>
+                            <div>
+                                <p class="text-xs text-brand-600 font-bold">DURATION</p>
+                                <p class="font-bold text-gray-900 text-sm">90 minutes</p>
+                            </div>
+                        </div>
+                        <div class="flex items-center gap-4 p-3 bg-brand-50 rounded-xl">
+                            <div class="text-2xl">👥</div>
+                            <div>
+                                <p class="text-xs text-brand-600 font-bold">CAPACITY</p>
+                                <p class="font-bold text-gray-900 text-sm">4 players maximum</p>
+                            </div>
+                        </div>
+                        <div class="flex items-center gap-4 p-3 bg-green-50 rounded-xl border border-green-100">
+                            <div class="text-2xl">💳</div>
+                            <div>
+                                <p class="text-xs text-green-600 font-bold">PAYMENT STATUS</p>
+                                <p class="font-bold text-green-900 text-sm">✓ Paid from Pulse Wallet</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Location & Directions -->
+                <div class="bg-white p-6 rounded-3xl shadow-card border border-gray-50">
+                    <h3 class="font-bold text-gray-900 mb-4 flex items-center gap-2">
+                        <span class="text-lg">📍</span> Location Details
+                    </h3>
+                    <p class="text-sm text-gray-700 mb-4 leading-relaxed" x-text="selectedVenue.fullAddress"></p>
+                    <button class="w-full py-3 bg-brand-50 text-brand-600 rounded-xl font-semibold text-sm hover:bg-brand-100 transition">
+                        <i class="fas fa-directions mr-2"></i> Open in Maps
+                    </button>
+                </div>
+
+                <!-- What to Bring / Instructions -->
+                <div class="bg-white p-6 rounded-3xl shadow-card border border-gray-50">
+                    <h3 class="font-bold text-gray-900 mb-4 flex items-center gap-2">
+                        <span class="text-lg">📋</span> What to Bring
+                    </h3>
+                    <ul class="space-y-3">
+                        <li class="flex gap-3 text-sm text-gray-700">
+                            <span class="text-brand-600 font-bold">✓</span>
+                            <span>Valid ID or passport for first-time visitors</span>
+                        </li>
+                        <li class="flex gap-3 text-sm text-gray-700">
+                            <span class="text-brand-600 font-bold">✓</span>
+                            <span>Comfortable sports clothing and shoes</span>
+                        </li>
+                        <li class="flex gap-3 text-sm text-gray-700">
+                            <span class="text-brand-600 font-bold">✓</span>
+                            <span>Water bottle (refill station available)</span>
+                        </li>
+                        <li class="flex gap-3 text-sm text-gray-700">
+                            <span class="text-brand-600 font-bold">✓</span>
+                            <span>Booking ID or QR code confirmation</span>
+                        </li>
+                    </ul>
+                </div>
+
+                <!-- Important Information -->
+                <div class="bg-blue-50 border border-blue-100 rounded-3xl p-6">
+                    <h3 class="font-bold text-blue-900 mb-4 flex items-center gap-2">
+                        <span class="text-lg">ℹ️</span> Important Information
+                    </h3>
+                    <ul class="space-y-2.5 text-sm text-blue-800">
+                        <li class="flex gap-3">
+                            <span class="font-bold">•</span>
+                            <span>Arrive 10 minutes early for smooth check-in</span>
+                        </li>
+                        <li class="flex gap-3">
+                            <span class="font-bold">•</span>
+                            <span>Free cancellation up to 2 hours before your slot</span>
+                        </li>
+                        <li class="flex gap-3">
+                            <span class="font-bold">•</span>
+                            <span>50% refund if cancelled 1-2 hours before</span>
+                        </li>
+                        <li class="flex gap-3">
+                            <span class="font-bold">•</span>
+                            <span>No refund for cancellations within 1 hour</span>
+                        </li>
+                    </ul>
+                </div>
+
+                <!-- QR Code / Booking Ticket -->
+                <div class="bg-white p-6 rounded-3xl shadow-card border border-gray-50">
+                    <h3 class="font-bold text-gray-900 mb-4 flex items-center gap-2">
+                        <span class="text-lg">🎫</span> Your Booking ID
+                    </h3>
+                    <div class="bg-gradient-to-br from-brand-50 to-brand-100 rounded-2xl p-6 flex flex-col items-center">
+                        <img src="https://api.qrserver.com/v1/create-qr-code/?size=200x200&data=FK-BOOKING-8829" 
+                             class="w-40 h-40 mb-4" alt="QR Code">
+                        <p class="text-xs text-brand-600 font-bold tracking-wider mb-2">BOOKING ID</p>
+                        <p class="text-2xl font-black text-brand-900 font-mono">#FK-8829</p>
+                    </div>
+                    <p class="text-xs text-gray-500 text-center mt-4">Show this QR code or booking ID at reception for check-in</p>
+                </div>
+
+                <!-- Action Buttons -->
+                <div class="space-y-3 pt-4">
+                    <button @click="shareBooking()" 
+                            class="w-full py-4 bg-brand-50 text-brand-600 rounded-2xl font-bold hover:bg-brand-100 btn-press transition">
+                        <i class="fas fa-share-alt mr-2"></i> Share Booking
+                    </button>
+                    <button @click="currentScreen = 'home'" 
+                            class="w-full py-4 bg-brand-600 text-white rounded-2xl font-bold hover:bg-brand-700 btn-hover btn-press transition">
+                        <i class="fas fa-home mr-2"></i> Back to Home
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- ============================================ -->
+        <!-- SCREEN 5: WALLET / HISTORY -->
+        <!-- ============================================ -->
+        <div x-show="currentScreen === 'wallet'" class="bg-gray-50 min-h-screen pb-24" style="display: none;">
+            
+            <!-- Header -->
+            <div class="px-6 pt-8 pb-6 bg-white border-b border-gray-100 sticky top-0 z-20">
+                <div class="flex items-center gap-4">
+                    <button @click="currentScreen = 'home'" class="w-10 h-10 flex items-center justify-center text-gray-800 hover:bg-gray-100 rounded-lg transition">
+                        <i class="fas fa-arrow-left"></i>
+                    </button>
+                    <h1 class="text-xl font-bold text-gray-900">Wallet</h1>
+                </div>
+            </div>
+
+            <div class="p-6">
+                
+                <!-- Balance Card -->
+                <div class="relative overflow-hidden rounded-3xl mb-8">
+                    <div class="absolute inset-0 bg-gradient-to-br from-brand-600 via-brand-700 to-brand-900"></div>
+                    <div class="absolute -top-32 -right-32 w-64 h-64 bg-brand-500 rounded-full mix-blend-multiply filter blur-3xl opacity-20 animate-pulse-glow"></div>
+                    
+                    <div class="relative px-8 py-10 text-white">
+                        <p class="text-brand-100 text-xs font-bold tracking-wider uppercase">Total Balance</p>
+                        <div class="flex items-baseline gap-2 mt-3 mb-8">
+                            <h1 class="text-5xl font-black" x-text="walletBalance + ' Cr'"></h1>
+                        </div>
+                        <p class="text-brand-100 text-sm" x-text="'≈ PKR ' + (walletBalance * 250).toLocaleString()"></p>
+                    </div>
+                </div>
+
+                <!-- Transaction History -->
+                <h3 class="font-bold text-gray-900 text-lg mb-4">Transaction History</h3>
+                <div class="space-y-3">
+                    <template x-for="(txn, idx) in transactions" :key="idx">
+                        <div class="bg-white p-4 rounded-2xl shadow-card border border-gray-50 flex items-center justify-between">
+                            <div class="flex items-center gap-3">
+                                <div :class="txn.type === 'topup' ? 'bg-green-100 text-green-600' : 'bg-red-100 text-red-600'" 
+                                     class="w-10 h-10 rounded-full flex items-center justify-center text-lg">
+                                    <span x-text="txn.icon"></span>
+                                </div>
+                                <div>
+                                    <p class="font-bold text-gray-900 text-sm" x-text="txn.description"></p>
+                                    <p class="text-xs text-gray-400" x-text="txn.date"></p>
+                                </div>
+                            </div>
+                            <p :class="txn.type === 'topup' ? 'text-green-600' : 'text-red-600'" 
+                               class="font-bold text-sm" x-text="(txn.type === 'topup' ? '+' : '-') + txn.amount + ' Cr'"></p>
+                        </div>
+                    </template>
+                </div>
+
+                <!-- Top Up Button -->
+                <button @click="currentScreen = 'topup'" class="w-full mt-8 bg-brand-600 text-white py-4 rounded-2xl font-bold shadow-lg shadow-brand-500/30 hover:bg-brand-700 btn-hover btn-press transition">
+                    <i class="fas fa-plus mr-2"></i> Top Up More Credits
+                </button>
+
+            </div>
+        </div>
+
+        <!-- ============================================ -->
+        <!-- SCREEN 6: TOP UP PAGE -->
+        <!-- ============================================ -->
+        <div x-show="currentScreen === 'topup'" class="bg-gray-50 min-h-screen pb-24" style="display: none;">
+            
+            <!-- Header -->
+            <div class="px-6 pt-8 pb-6 bg-white border-b border-gray-100 sticky top-0 z-20">
+                <div class="flex items-center gap-4">
+                    <button @click="currentScreen = 'wallet'" class="w-10 h-10 flex items-center justify-center text-gray-800 hover:bg-gray-100 rounded-lg transition">
+                        <i class="fas fa-arrow-left"></i>
+                    </button>
+                    <h1 class="text-xl font-bold text-gray-900">Top Up Credits</h1>
+                </div>
+            </div>
+
+            <div class="p-6">
+                
+                <!-- Current Balance -->
+                <div class="bg-white p-6 rounded-3xl shadow-card border border-gray-50 mb-8">
+                    <p class="text-sm text-gray-600 mb-2">Current Balance</p>
+                    <p class="text-3xl font-bold text-brand-900" x-text="walletBalance + ' Cr'"></p>
+                    <p class="text-xs text-gray-400 mt-1" x-text="'≈ PKR ' + (walletBalance * 250).toLocaleString()"></p>
+                </div>
+
+                <!-- Quick Top Up Buttons -->
+                <h3 class="font-bold text-gray-900 mb-4">Quick Top Up</h3>
+                <div class="grid grid-cols-2 gap-4 mb-8">
+                    <template x-for="pkg in topupPackages" :key="pkg.id">
+                        <button @click="selectTopupPackage(pkg)"
+                                :class="selectedTopupPackage?.id === pkg.id ? 'bg-brand-600 text-white ring-2 ring-brand-200 shadow-lg' : 'bg-white border-2 border-gray-200 hover:border-brand-300 text-gray-800'"
+                                class="p-4 rounded-2xl text-center transition-all">
+                            <p class="font-bold text-lg" x-text="pkg.credits + ' Cr'"></p>
+                            <p class="text-sm text-gray-500 mt-1" x-text="'PKR ' + (pkg.credits * 250).toLocaleString()"></p>
+                            <p class="text-xs font-semibold mt-2" :class="selectedTopupPackage?.id === pkg.id ? 'text-brand-100' : 'text-green-600'" x-text="pkg.bonus ? '+ ' + pkg.bonus + ' Bonus' : ''"></p>
+                        </button>
+                    </template>
+                </div>
+
+                <!-- Custom Amount -->
+                <h3 class="font-bold text-gray-900 mb-4">Custom Amount</h3>
+                <div class="bg-white p-5 rounded-2xl shadow-card border border-gray-50 mb-8">
+                    <label class="text-xs text-gray-600 font-bold mb-2 block">Enter Credits (Minimum 10 Cr)</label>
+                    <input type="number" 
+                           x-model.number="customTopupAmount" 
+                           placeholder="e.g., 50"
+                           min="10"
+                           class="w-full px-4 py-3 border-2 border-gray-200 rounded-xl focus:border-brand-500 focus:outline-none">
+                    <p class="text-xs text-gray-500 mt-3" x-text="customTopupAmount ? '≈ PKR ' + (customTopupAmount * 250).toLocaleString() : ''"></p>
+                </div>
+
+                <!-- Payment Gateways -->
+                <h3 class="font-bold text-gray-900 mb-4">Select Payment Method</h3>
+                <div class="space-y-3 mb-8">
+                    
+                    <!-- JazzCash -->
+                    <button @click="selectPaymentGateway('jazzcash')"
+                            :class="selectedPaymentGateway === 'jazzcash' ? 'bg-orange-50 border-2 border-orange-500 shadow-lg' : 'bg-white border-2 border-gray-200 hover:border-orange-300'"
+                            class="w-full p-4 rounded-2xl flex items-center justify-between transition-all group">
+                        <div class="flex items-center gap-4">
+                            <div class="w-12 h-12 bg-orange-100 rounded-xl flex items-center justify-center text-orange-600 text-lg font-bold">
+                                <i class="fas fa-mobile-alt"></i>
+                            </div>
+                            <div class="text-left">
+                                <p class="font-bold text-gray-900">JazzCash</p>
+                                <p class="text-xs text-gray-500">Mobile balance payment</p>
+                            </div>
+                        </div>
+                        <div :class="selectedPaymentGateway === 'jazzcash' ? 'bg-orange-600 text-white' : 'bg-gray-200 text-gray-400'" 
+                             class="w-6 h-6 rounded-full flex items-center justify-center text-xs font-bold transition">
+                            <i class="fas fa-check" x-show="selectedPaymentGateway === 'jazzcash'"></i>
+                        </div>
+                    </button>
+
+                    <!-- EasyPaisa -->
+                    <button @click="selectPaymentGateway('easypaisa')"
+                            :class="selectedPaymentGateway === 'easypaisa' ? 'bg-green-50 border-2 border-green-500 shadow-lg' : 'bg-white border-2 border-gray-200 hover:border-green-300'"
+                            class="w-full p-4 rounded-2xl flex items-center justify-between transition-all group">
+                        <div class="flex items-center gap-4">
+                            <div class="w-12 h-12 bg-green-100 rounded-xl flex items-center justify-center text-green-600 text-lg font-bold">
+                                <i class="fas fa-coins"></i>
+                            </div>
+                            <div class="text-left">
+                                <p class="font-bold text-gray-900">EasyPaisa</p>
+                                <p class="text-xs text-gray-500">Account & mobile payment</p>
+                            </div>
+                        </div>
+                        <div :class="selectedPaymentGateway === 'easypaisa' ? 'bg-green-600 text-white' : 'bg-gray-200 text-gray-400'" 
+                             class="w-6 h-6 rounded-full flex items-center justify-center text-xs font-bold transition">
+                            <i class="fas fa-check" x-show="selectedPaymentGateway === 'easypaisa'"></i>
+                        </div>
+                    </button>
+
+                    <!-- SadaPay -->
+                    <button @click="selectPaymentGateway('sadapay')"
+                            :class="selectedPaymentGateway === 'sadapay' ? 'bg-purple-50 border-2 border-purple-500 shadow-lg' : 'bg-white border-2 border-gray-200 hover:border-purple-300'"
+                            class="w-full p-4 rounded-2xl flex items-center justify-between transition-all group">
+                        <div class="flex items-center gap-4">
+                            <div class="w-12 h-12 bg-purple-100 rounded-xl flex items-center justify-center text-purple-600 text-lg font-bold">
+                                <i class="fas fa-credit-card"></i>
+                            </div>
+                            <div class="text-left">
+                                <p class="font-bold text-gray-900">SadaPay</p>
+                                <p class="text-xs text-gray-500">Digital wallet & card</p>
+                            </div>
+                        </div>
+                        <div :class="selectedPaymentGateway === 'sadapay' ? 'bg-purple-600 text-white' : 'bg-gray-200 text-gray-400'" 
+                             class="w-6 h-6 rounded-full flex items-center justify-center text-xs font-bold transition">
+                            <i class="fas fa-check" x-show="selectedPaymentGateway === 'sadapay'"></i>
+                        </div>
+                    </button>
+
+                    <!-- NayaPay -->
+                    <button @click="selectPaymentGateway('nayapay')"
+                            :class="selectedPaymentGateway === 'nayapay' ? 'bg-indigo-50 border-2 border-indigo-500 shadow-lg' : 'bg-white border-2 border-gray-200 hover:border-indigo-300'"
+                            class="w-full p-4 rounded-2xl flex items-center justify-between transition-all group">
+                        <div class="flex items-center gap-4">
+                            <div class="w-12 h-12 bg-indigo-100 rounded-xl flex items-center justify-center text-indigo-600 text-lg font-bold">
+                                <i class="fas fa-piggy-bank"></i>
+                            </div>
+                            <div class="text-left">
+                                <p class="font-bold text-gray-900">NayaPay</p>
+                                <p class="text-xs text-gray-500">Buy now, pay later</p>
+                            </div>
+                        </div>
+                        <div :class="selectedPaymentGateway === 'nayapay' ? 'bg-indigo-600 text-white' : 'bg-gray-200 text-gray-400'" 
+                             class="w-6 h-6 rounded-full flex items-center justify-center text-xs font-bold transition">
+                            <i class="fas fa-check" x-show="selectedPaymentGateway === 'nayapay'"></i>
+                        </div>
+                    </button>
+
+                </div>
+
+                <!-- Info -->
+                <div class="bg-blue-50 border border-blue-100 rounded-2xl p-4 mb-8">
+                    <p class="text-xs text-blue-900 font-bold mb-2">💡 Tip</p>
+                    <p class="text-xs text-blue-800">Get more value! Select from our bundles and enjoy bonus credits.</p>
+                </div>
+
+            </div>
+
+            <!-- Bottom CTA -->
+            <div class="fixed bottom-0 w-full max-w-[430px] bg-white border-t border-gray-100 px-6 py-4 z-30 shadow-elevated">
+                <button @click="processTopup()" 
+                        :disabled="!selectedPaymentGateway || (customTopupAmount && customTopupAmount < 10)"
+                        :class="!selectedPaymentGateway || (customTopupAmount && customTopupAmount < 10) ? 'opacity-60 cursor-not-allowed' : 'hover:bg-brand-700'"
+                        class="w-full bg-brand-600 text-white py-4 rounded-2xl font-bold shadow-lg shadow-brand-500/30 btn-hover btn-press transition flex items-center justify-center gap-2">
+                    <i class="fas fa-lock text-xs"></i>
+                    <span x-text="'Proceed to ' + (selectedPaymentGateway ? selectedPaymentGateway.charAt(0).toUpperCase() + selectedPaymentGateway.slice(1) : 'Payment')"></span>
+                </button>
+            </div>
+        </div>
+
+        <!-- ============================================ -->
+        <!-- BOTTOM NAVIGATION (HOME ONLY) -->
+        <!-- ============================================ -->
+        <div x-show="currentScreen === 'home'" class="fixed bottom-0 w-full max-w-[430px] bg-white border-t border-gray-100 py-3 px-6 flex justify-between items-center z-20 shadow-elevated">
+            <button class="flex flex-col items-center text-brand-600 transition group">
+                <i class="fas fa-compass text-xl mb-1 group-hover:scale-110 transition"></i>
+                <span class="text-[10px] font-bold">Discover</span>
+            </button>
+            <button @click="currentScreen = 'bookings'" class="flex flex-col items-center text-gray-400 hover:text-gray-700 transition group">
+                <i class="fas fa-ticket-alt text-xl mb-1 group-hover:scale-110 transition"></i>
+                <span class="text-[10px] font-medium">Bookings</span>
+            </button>
+            <!-- Center Button -->
+            <div class="relative -top-8">
+                <button class="w-16 h-16 bg-gradient-to-br from-brand-500 to-brand-700 rounded-full flex items-center justify-center text-white text-2xl shadow-lg shadow-brand-500/40 hover:scale-110 transition border-4 border-white btn-press">
+                    <i class="fas fa-plus"></i>
+                </button>
+            </div>
+            <button @click="currentScreen = 'wallet'" class="flex flex-col items-center text-gray-400 hover:text-gray-700 transition group">
+                <i class="fas fa-wallet text-xl mb-1 group-hover:scale-110 transition"></i>
+                <span class="text-[10px] font-medium">Wallet</span>
+            </button>
+            <button class="flex flex-col items-center text-gray-400 hover:text-gray-700 transition group">
+                <i class="fas fa-user text-xl mb-1 group-hover:scale-110 transition"></i>
+                <span class="text-[10px] font-medium">Profile</span>
+            </button>
+        </div>
+
+    </div>
+
+    <!-- APP LOGIC -->
+    <script>
+        function appData() {
+            return {
+                currentScreen: 'home',
+                walletBalance: 75,
+                selectedCategory: 'padel',
+                selectedSlot: { time: '6:00 PM', credits: 10 },
+                selectedVenue: {},
+                selectedPaymentGateway: 'jazzcash',
+                selectedTopupPackage: null,
+                customTopupAmount: null,
+
+                categories: [
+                    { id: 'padel', name: 'Padel', icon: '🎾' },
+                    { id: 'gym', name: 'Gym', icon: '💪' },
+                    { id: 'mma', name: 'Kickboxing', icon: '🥊' },
+                    { id: 'art', name: 'Art', icon: '🎨' },
+                    { id: 'yoga', name: 'Yoga', icon: '🧘' }
+                ],
+
+                topupPackages: [
+                    { id: 1, credits: 25, bonus: 5 },
+                    { id: 2, credits: 50, bonus: 10 },
+                    { id: 3, credits: 100, bonus: 25 },
+                    { id: 4, credits: 200, bonus: 50 },
+                ],
+
+                venues: {
+                    'go-padel': {
+                        name: 'Go Padel Karachi',
+                        location: 'Clifton Block 4',
+                        fullAddress: 'Plot 23A, Clifton Block 4, Karachi 75600. Next to Dolmen Mall, Ample parking available.',
+                        image: 'https://images.unsplash.com/photo-1622163642998-1ea32b0bbc67?q=80&w=800&auto=format&fit=crop',
+                        rating: '4.8 ⭐',
+                        description: 'Premium padel courts with panoramic glass walls, professional turf, and world-class facilities. Perfect for beginners and pros.'
+                    },
+                    'atmosphere-gym': {
+                        name: 'Atmosphere Gym',
+                        location: 'DHA Phase 8',
+                        fullAddress: 'H-2450, DHA Phase 8, Karachi 75500. Opposite Zulfiqar Park, 24/7 access with secure entry.',
+                        image: 'https://images.unsplash.com/photo-1534438327276-14e5300c3a48?q=80&w=800&auto=format&fit=crop',
+                        rating: '4.6 ⭐',
+                        description: 'State-of-the-art fitness facility with premium equipment, certified trainers, and luxury amenities. 24/7 access available.'
+                    },
+                    'k7-kickboxing': {
+                        name: 'K7 Kickboxing',
+                        location: 'Clifton, Block 7',
+                        fullAddress: 'K7 Sports Complex, Block 7, Clifton, Karachi 75600. Expert trainers & professional equipment.',
+                        image: 'https://images.unsplash.com/photo-1555597673-b21d5c935865?q=80&w=800&auto=format&fit=crops',
+                        rating: '4.9 ⭐',
+                        description: 'Professional kickboxing training with certified coaches. Equipment provided. All skill levels welcome, one-on-one sessions available.'
+                    },
+                    'clayworks-studio': {
+                        name: 'Clayworks Studio',
+                        location: 'Zamzama, Block 5',
+                        fullAddress: 'Suite 302, Zamzama Complex, Block 5, Karachi 75600. Walking distance from Loop Coffee.',
+                        image: 'https://images.unsplash.com/photo-1513364776144-60967b0f800f?q=80&w=800&auto=format&fit=crop',
+                        rating: '4.9 ⭐',
+                        description: 'Contemporary pottery and ceramics studio. All materials included. Perfect for beginners and experienced artists alike.'
+                    }
+                },
+
+                timeSlots: [
+                    { time: '4:00 PM', credits: 8, booked: true },
+                    { time: '5:00 PM', credits: 9, booked: false },
+                    { time: '6:00 PM', credits: 10, booked: false },
+                    { time: '7:00 PM', credits: 11, booked: false },
+                    { time: '8:00 PM', credits: 12, booked: false },
+                    { time: '9:00 PM', credits: 15, booked: false },
+                ],
+
+                transactions: [
+                    { type: 'topup', icon: '➕', description: 'Top Up Credits', amount: 50, date: 'Today, 2:15 PM' },
+                    { type: 'booking', icon: '🎾', description: 'Go Padel Booking', amount: 10, date: 'Yesterday, 6:30 PM' },
+                    { type: 'booking', icon: '💪', description: 'Atmosphere Gym', amount: 6, date: 'Jan 25, 9:00 AM' },
+                    { type: 'topup', icon: '➕', description: 'Top Up Credits', amount: 75, date: 'Jan 20, 4:45 PM' },
+                ],
+
+                selectVenue(venueId) {
+                    this.selectedVenue = this.venues[venueId];
+                    this.selectedSlot = { time: '6:00 PM', credits: 10 };
+                    this.currentScreen = 'details';
+                    window.scrollTo(0, 0);
+                },
+
+                selectTimeSlot(slot) {
+                    this.selectedSlot = { ...slot };
+                },
+
+                selectPaymentGateway(gateway) {
+                    this.selectedPaymentGateway = gateway;
+                },
+
+                selectTopupPackage(pkg) {
+                    this.selectedTopupPackage = pkg;
+                    this.customTopupAmount = null;
+                },
+
+                processPayment() {
+                    if (this.walletBalance < this.selectedSlot.credits) {
+                        this.showToast('❌ Insufficient balance');
+                        return;
+                    }
+
+                    this.walletBalance -= this.selectedSlot.credits;
+                    
+                    this.transactions.unshift({
+                        type: 'booking',
+                        icon: '🎫',
+                        description: this.selectedVenue.name,
+                        amount: this.selectedSlot.credits,
+                        date: 'Just now'
+                    });
+
+                    this.currentScreen = 'success';
+                    this.showToast('✅ Booking confirmed! Credits deducted.');
+                },
+
+                processTopup() {
+                    if (!this.selectedPaymentGateway) {
+                        this.showToast('❌ Please select a payment method');
+                        return;
+                    }
+
+                    const amount = this.selectedTopupPackage?.credits || this.customTopupAmount;
+                    const bonus = this.selectedTopupPackage?.bonus || 0;
+
+                    if (!amount || amount < 10) {
+                        this.showToast('❌ Minimum 10 credits required');
+                        return;
+                    }
+
+                    // Simulate payment processing
+                    this.walletBalance += amount + bonus;
+                    
+                    this.transactions.unshift({
+                        type: 'topup',
+                        icon: '➕',
+                        description: `Top Up (${this.selectedPaymentGateway})` + (bonus ? ` + ${bonus} Bonus` : ''),
+                        amount: amount + bonus,
+                        date: 'Just now'
+                    });
+
+                    this.selectedTopupPackage = null;
+                    this.customTopupAmount = null;
+                    this.currentScreen = 'wallet';
+                    this.showToast('✅ Top up successful! Credits added to wallet.');
+                },
+
+                shareBooking() {
+                    const text = `🎉 I just booked ${this.selectedVenue.name} on Find Karachi!\n\n📅 Today at ${this.selectedSlot.time}\n💳 Payment: ${this.selectedSlot.credits} Credits\n\n🎫 Download Find Karachi to book your experience!`;
+                    
+                    if (navigator.share) {
+                        navigator.share({
+                            title: 'Find Karachi Booking',
+                            text: text,
+                        });
+                    } else {
+                        this.showToast('✓ Booking details copied!');
+                    }
+                },
+
+                showToast(message) {
+                    const toast = document.createElement('div');
+                    toast.className = 'toast';
+                    toast.textContent = message;
+                    document.body.appendChild(toast);
+                    
+                    setTimeout(() => toast.remove(), 3000);
+                }
+            }
+        }
+    </script>
+</body>
+</html>
